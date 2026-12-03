@@ -1,7 +1,7 @@
 package seskar.compiler.mixin.backend
 
-import org.jetbrains.kotlin.ir.interpreter.hasAnnotation
 import org.jetbrains.kotlin.ir.types.IrType
+import org.jetbrains.kotlin.ir.util.hasAnnotation
 import org.jetbrains.kotlin.name.FqName
 
 private val JS_MIXIN = FqName("js.mixin.JsMixin")
