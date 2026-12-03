@@ -13,11 +13,8 @@ internal abstract class SeskarGenerationExtension(
         moduleFragment: IrModuleFragment,
         pluginContext: IrPluginContext,
     ) {
-        if (jsOnly) {
-            pluginContext.platform
-                ?.takeIf { it.isJs() }
-                ?: return
-        }
+        if (jsOnly && !pluginContext.platform.isJs())
+            return
 
         generate(
             moduleFragment = moduleFragment,
