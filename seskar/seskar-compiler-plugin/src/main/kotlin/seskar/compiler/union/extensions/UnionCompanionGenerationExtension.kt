@@ -1,26 +1,14 @@
 package seskar.compiler.union.extensions
 
-import org.jetbrains.kotlin.KtFakeSourceElementKind
-import org.jetbrains.kotlin.descriptors.ClassKind
-import org.jetbrains.kotlin.descriptors.Modality
-import org.jetbrains.kotlin.descriptors.Visibilities
-import org.jetbrains.kotlin.fakeElement
 import org.jetbrains.kotlin.fir.FirSession
-import org.jetbrains.kotlin.fir.declarations.FirResolvePhase
-import org.jetbrains.kotlin.fir.declarations.builder.buildRegularClass
-import org.jetbrains.kotlin.fir.declarations.impl.FirResolvedDeclarationStatusImpl
-import org.jetbrains.kotlin.fir.declarations.origin
 import org.jetbrains.kotlin.fir.extensions.FirDeclarationGenerationExtension
 import org.jetbrains.kotlin.fir.extensions.NestedClassGenerationContext
 import org.jetbrains.kotlin.fir.extensions.predicateBasedProvider
-import org.jetbrains.kotlin.fir.moduleData
-import org.jetbrains.kotlin.fir.scopes.kotlinScopeProvider
+import org.jetbrains.kotlin.fir.plugin.createCompanionObject
 import org.jetbrains.kotlin.fir.symbols.SymbolInternals
 import org.jetbrains.kotlin.fir.symbols.impl.FirClassLikeSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirClassSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirRegularClassSymbol
-import org.jetbrains.kotlin.fir.toEffectiveVisibility
-import org.jetbrains.kotlin.fir.toFirResolvedTypeRef
 import org.jetbrains.kotlin.name.Name
 import org.jetbrains.kotlin.name.SpecialNames
 import seskar.compiler.common.backend.SeskarPluginKey
@@ -71,26 +59,12 @@ internal class UnionCompanionGenerationExtension(session: FirSession) :
             return null
         }
 
-        val classId = owner.classId.createNestedClassId(SpecialNames.DEFAULT_NAME_FOR_COMPANION_OBJECT)
-        return buildRegularClass {
-            resolvePhase = FirResolvePhase.BODY_RESOLVE
-            moduleData = session.moduleData
-            origin = SeskarPluginKey.origin
-            classKind = ClassKind.OBJECT
-            scopeProvider = session.kotlinScopeProvider
-            status = FirResolvedDeclarationStatusImpl(
-                visibility = Visibilities.Public,
-                modality = Modality.FINAL,
-                effectiveVisibility = Visibilities.Public.toEffectiveVisibility(owner, forClass = true)
-            ).apply {
+        return createCompanionObject(owner, SeskarPluginKey) {
+            status {
                 isExternal = true
-                isCompanion = true
             }
-            name = classId.shortClassName
-            symbol = FirRegularClassSymbol(classId)
-            source = owner.source?.fakeElement(KtFakeSourceElementKind.PluginGenerated.Default)
-            superTypeRefs += jsAnyClassLikeType()
-                .toFirResolvedTypeRef(owner.source?.fakeElement(KtFakeSourceElementKind.PluginGenerated.Default))
+
+            superType(jsAnyClassLikeType())
         }.symbol
     }
 }
