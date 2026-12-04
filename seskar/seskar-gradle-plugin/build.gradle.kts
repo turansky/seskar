@@ -8,6 +8,7 @@ plugins {
 }
 
 dependencies {
+    compileOnly(kotlin("stdlib"))
     compileOnly(libs.gradlePlugins.kotlin)
 }
 
