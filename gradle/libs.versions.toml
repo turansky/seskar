@@ -1,6 +1,6 @@
 [versions]
 coroutines = "1.11.0"
-kotlin = "2.4.21"
+kotlin = "2.5.0"
 kotlin-wrappers = "2026.12.2"
 seskar = "4.70.0"
 
@@ -10,6 +10,7 @@ gradle-plugin-publish = "2.2.1"
 [libraries]
 coroutines-core = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-core", version.ref = "coroutines" }
 coroutines-test = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-test", version.ref = "coroutines" }
+kotlin-stdlib = { module = "org.jetbrains.kotlin:kotlin-stdlib", version.ref = "kotlin" }
 kotlin-test = { module = "org.jetbrains.kotlin:kotlin-test", version.ref = "kotlin" }
 
 # for convention plugins
