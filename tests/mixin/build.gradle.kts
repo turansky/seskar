@@ -4,8 +4,6 @@ plugins {
 }
 
 dependencies {
-    jsMainImplementation(projects.tests.unionData)
-
     commonMainImplementation(kotlinWrappers.web)
 
     commonTestImplementation(libs.kotlin.test)
