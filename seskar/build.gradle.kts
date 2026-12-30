@@ -14,5 +14,5 @@ nexusPublishing {
 }
 
 tasks.wrapper {
-    gradleVersion = "9.9.3"
+    gradleVersion = "9.9.4"
 }
