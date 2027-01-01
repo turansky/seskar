@@ -9,3 +9,11 @@ dependencies {
 
     commonTestImplementation(libs.kotlin.test)
 }
+
+// TODO: remove after wrappers update
+kotlin {
+    compilerOptions {
+        freeCompilerArgs.add("-Xallow-kotlin-package")
+        optIn.add("kotlin.ExperimentalMultiplatform")
+    }
+}

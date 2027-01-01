@@ -17,17 +17,9 @@ private fun kotlinJsAnnotation(
         Name.identifier(className),
     )
 
-private fun nativeAnnotation(
-    className: String,
-): ClassId =
-    ClassId(
-        FqName("seskar.js.internal"),
-        Name.identifier("${className}Internal"),
-    )
-
 private val ANNOTATION_MAP = mapOf(
-    GET to nativeAnnotation("JsNativeGetter"),
-    SET to nativeAnnotation("JsNativeSetter"),
+    GET to kotlinJsAnnotation("nativeGetter"),
+    SET to kotlinJsAnnotation("nativeSetter"),
     INVOKE to kotlinJsAnnotation("nativeInvoke"),
 )
 
