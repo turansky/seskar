@@ -14,22 +14,11 @@ import org.jetbrains.kotlin.name.FqName
 import org.jetbrains.kotlin.name.Name
 import seskar.compiler.common.backend.SeskarPluginContext
 import seskar.compiler.common.backend.irCall
-import seskar.compiler.react.displayname.backend.withDisplayName
 
 private val FC = FqName("react.FC")
 
-private val CONTEXT_TYPES = setOf(
-    FqName("react.Context"),
-    FqName("react.RequiredContext"),
-)
-
 private val FC_FACTORIES = setOf(
     FqName("react.FC"),
-)
-
-private val CONTEXT_FACTORIES = setOf(
-    FqName("react.createContext"),
-    FqName("react.createRequiredContext"),
 )
 
 private val MEMO = CallableId(
@@ -61,7 +50,7 @@ internal class MemoTransformer(
         val typeName = backingField.type.classFqName
             ?: return null
 
-        if (typeName != FC && typeName !in CONTEXT_TYPES)
+        if (typeName != FC)
             return null
 
         val initializer = backingField.initializer
@@ -70,22 +59,10 @@ internal class MemoTransformer(
         val call = initializer.expression as? IrCall
             ?: return null
 
-        val factory = if (memoizationRequired(call)) {
-            memo(call)
-        } else call
-
-        val expression = if (displayNameRequired(call)) {
-            withDisplayName(
-                context = context,
-                componentFactory = factory,
-                displayName = declaration.name.identifier,
-            )
-        } else factory
-
-        if (expression == call)
+        if (!memoizationRequired(call))
             return null
 
-        initializer.expression = expression
+        initializer.expression = memo(call)
         return declaration
     }
 
@@ -96,16 +73,6 @@ internal class MemoTransformer(
             ?: return false
 
         return functionName in FC_FACTORIES
-    }
-
-    private fun displayNameRequired(
-        call: IrCall,
-    ): Boolean {
-        val functionName = call.symbol.owner.fqNameWhenAvailable
-            ?: return false
-
-        return functionName in FC_FACTORIES
-                || functionName in CONTEXT_FACTORIES
     }
 
     private fun memo(
